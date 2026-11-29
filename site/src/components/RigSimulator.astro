@@ -321,9 +321,9 @@ const simRamNoteArgs = JSON.stringify({
           placeholderI18n="sim.selectHwPh"
         />
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-3">
           <div>
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <label class="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-tertiary)]" data-i18n="sim.gpuCountLabel">
                 GPU Count (1x – 8x)
               </label>
@@ -337,7 +337,7 @@ const simRamNoteArgs = JSON.stringify({
                     type="button"
                     data-sim-gpu-count={n}
                     data-active={active ? 'true' : 'false'}
-                    class="seg-btn font-mono text-xs py-1.5"
+                    class="seg-btn min-w-0 px-1.5 py-1.5 text-center font-mono text-xs whitespace-nowrap"
                   >
                     {n}x
                   </button>
@@ -356,7 +356,7 @@ const simRamNoteArgs = JSON.stringify({
                 data-sim-split="layer"
                 data-active="true"
                 data-i18n="sim.layerSplitDefault"
-                class="seg-btn py-1.5"
+                class="seg-btn min-w-0 px-2 py-1.5 text-center whitespace-nowrap"
               >
                 Layer Split (Default)
               </button>
@@ -365,7 +365,7 @@ const simRamNoteArgs = JSON.stringify({
                 data-sim-split="tensor"
                 data-active="false"
                 data-i18n="sim.tensorParallel"
-                class="seg-btn py-1.5"
+                class="seg-btn min-w-0 px-2 py-1.5 text-center whitespace-nowrap"
               >
                 Tensor Parallel
               </button>
@@ -479,7 +479,7 @@ const simRamNoteArgs = JSON.stringify({
                   type="button"
                   data-sim-custom-backend={b}
                   data-active={b === 'CUDA' ? 'true' : 'false'}
-                  class="seg-btn font-mono text-[11px] py-2"
+                  class="seg-btn min-w-0 px-1.5 py-2 text-center font-mono text-[11px] whitespace-nowrap"
                 >
                   {b}
                 </button>
@@ -504,19 +504,17 @@ const simRamNoteArgs = JSON.stringify({
           </span>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-12 items-end">
-          <div class="sm:col-span-7">
-            <ComboboxField
-              id="sim-cb-cpu"
-              label="CPU"
-              placeholder="Search host CPU (e.g. 9800X3D, 285K, EPYC)..."
-              compact={true}
-              cascader={true}
-              placeholderI18n="sim.selectCpuPh"
-            />
-          </div>
+        <div class="space-y-2.5">
+          <ComboboxField
+            id="sim-cb-cpu"
+            label="CPU"
+            placeholder="Search host CPU (e.g. 9800X3D, 285K, EPYC)..."
+            compact={true}
+            cascader={true}
+            placeholderI18n="sim.selectCpuPh"
+          />
 
-          <div class="sm:col-span-5 seg-track grid grid-cols-3 sm:grid-cols-6 w-full" role="group" aria-label="System RAM capacity">
+          <div class="seg-track grid w-full grid-cols-3 sm:grid-cols-6" role="group" aria-label="System RAM capacity">
             {ramOptions.map((rGb) => {
               const active = rGb === defaultRam;
               return (
@@ -524,97 +522,13 @@ const simRamNoteArgs = JSON.stringify({
                   type="button"
                   data-sim-ram={rGb}
                   data-active={active ? 'true' : 'false'}
-                  class="seg-btn font-mono text-[11px] py-1.5"
+                  class="seg-btn min-w-0 px-1.5 py-1.5 text-center font-mono text-xs whitespace-nowrap"
                 >
                   {rGb}G
                 </button>
               );
             })}
           </div>
-        </div>
-
-        <!-- Offload & Advanced Controls (Discrete GGUF) -->
-        <div id="sim-offload-panel" class="space-y-2.5 pt-1">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <label for="sim-ngl-slider" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-tertiary)]" data-i18n="sim.nglLabel">
-                GPU Layers (-ngl)
-              </label>
-              <button
-                id="sim-ngl-auto-btn"
-                type="button"
-                data-active="true"
-                data-i18n="sim.nglAuto"
-                class="seg-btn px-2 py-0.5 font-mono text-[11px]"
-              >
-                Auto
-              </button>
-            </div>
-            <span id="sim-ngl-readout" class="badge-accent rounded-md px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums">
-              Auto ({initRes.gpu_layers_fit}/{initRes.total_layers})
-            </span>
-          </div>
-          <input
-            id="sim-ngl-slider"
-            type="range"
-            min="0"
-            max={defaultModel.num_layers}
-            step="1"
-            value={initRes.gpu_layers_fit}
-            class="vram-slider"
-          />
-
-          <details id="sim-advanced-details" class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
-            <summary class="cursor-pointer select-none text-[11px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]" data-i18n="sim.advancedOffload">
-              Offload &amp; Advanced: RAM BW · PCIe · Thermal · -nkvo
-            </summary>
-            <div class="mt-3 grid gap-3 sm:grid-cols-2">
-              <div>
-                <label for="sim-ram-bw-select" class="block text-[11px] font-semibold text-[var(--ink-tertiary)]" data-i18n="sim.ramBwOverride">
-                  RAM Bandwidth Override
-                </label>
-                <select id="sim-ram-bw-select" class="field-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs">
-                  {RAM_BW_PRESETS.map((opt) => (
-                    <option value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label for="sim-pcie-select" class="block text-[11px] font-semibold text-[var(--ink-tertiary)]" data-i18n="sim.pcieLabel">
-                  PCIe Host Link
-                </label>
-                <select id="sim-pcie-select" class="field-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs">
-                  {(Object.keys(PCIE_LINKS) as PcieLinkKey[]).map((key) => (
-                    <option value={key} selected={key === 'pcie4_x16'}>{PCIE_LINKS[key].label}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <span class="block text-[11px] font-semibold text-[var(--ink-tertiary)]" data-i18n="sim.thermalLabel">
-                  Sustained Clocks / Thermal
-                </span>
-                <div class="mt-1 seg-track grid w-full grid-cols-3" role="group" aria-label="Thermal profile">
-                  {(['desktop', 'laptop_sustained', 'throttled'] as const).map((tp) => (
-                    <button
-                      type="button"
-                      data-sim-thermal={tp}
-                      data-active={tp === 'desktop' ? 'true' : 'false'}
-                      data-i18n={tp === 'desktop' ? 'sim.thermalDesktop' : tp === 'laptop_sustained' ? 'sim.thermalLaptop' : 'sim.thermalThrottled'}
-                      class="seg-btn font-mono text-[10px] py-1"
-                    >
-                      {THERMAL_FACTORS[tp].toFixed(2)}×
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div class="flex items-end pb-1">
-                <label class="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)] cursor-pointer">
-                  <input id="sim-nkvo-check" type="checkbox" class="rounded border-[var(--border-strong)] accent-[var(--accent)]" />
-                  <span data-i18n="sim.nkvoLabel">Keep KV in System RAM (-nkvo)</span>
-                </label>
-              </div>
-            </div>
-          </details>
         </div>
       </div>
     </div>
@@ -763,6 +677,90 @@ const simRamNoteArgs = JSON.stringify({
             );
           })}
         </div>
+      </div>
+
+      <!-- Offload & Advanced Controls (Discrete GGUF) -->
+      <div id="sim-offload-panel" class="border-t border-[var(--border-hairline)] pt-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label for="sim-ngl-slider" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-tertiary)]" data-i18n="sim.nglLabel">
+              GPU Layers (-ngl)
+            </label>
+            <button
+              id="sim-ngl-auto-btn"
+              type="button"
+              data-active="true"
+              data-i18n="sim.nglAuto"
+              class="seg-btn border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px]"
+            >
+              Auto
+            </button>
+          </div>
+          <span id="sim-ngl-readout" class="badge-accent rounded-md px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums">
+            Auto ({initRes.gpu_layers_fit}/{initRes.total_layers})
+          </span>
+        </div>
+        <input
+          id="sim-ngl-slider"
+          type="range"
+          min="0"
+          max={defaultModel.num_layers}
+          step="1"
+          value={initRes.gpu_layers_fit}
+          class="vram-slider"
+        />
+
+        <details id="sim-advanced-details" class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2">
+          <summary class="cursor-pointer select-none text-[11px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]" data-i18n="sim.advancedOffload">
+            Offload &amp; Advanced: RAM BW · PCIe · Thermal · -nkvo
+          </summary>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="sim-ram-bw-select" class="block text-[11px] font-semibold text-[var(--ink-tertiary)]" data-i18n="sim.ramBwOverride">
+                RAM Bandwidth Override
+              </label>
+              <select id="sim-ram-bw-select" class="field-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs">
+                {RAM_BW_PRESETS.map((opt) => (
+                  <option value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="sim-pcie-select" class="block text-[11px] font-semibold text-[var(--ink-tertiary)]" data-i18n="sim.pcieLabel">
+                PCIe Host Link
+              </label>
+              <select id="sim-pcie-select" class="field-input mt-1 w-full px-2.5 py-1.5 font-mono text-xs">
+                {(Object.keys(PCIE_LINKS) as PcieLinkKey[]).map((key) => (
+                  <option value={key} selected={key === 'pcie4_x16'}>{PCIE_LINKS[key].label}</option>
+                ))}
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <span class="block text-[11px] font-semibold text-[var(--ink-tertiary)]" data-i18n="sim.thermalLabel">
+                Sustained Clocks / Thermal
+              </span>
+              <div class="mt-1 seg-track grid w-full grid-cols-3" role="group" aria-label="Thermal profile">
+                {(['desktop', 'laptop_sustained', 'throttled'] as const).map((tp) => (
+                  <button
+                    type="button"
+                    data-sim-thermal={tp}
+                    data-active={tp === 'desktop' ? 'true' : 'false'}
+                    data-i18n={tp === 'desktop' ? 'sim.thermalDesktop' : tp === 'laptop_sustained' ? 'sim.thermalLaptop' : 'sim.thermalThrottled'}
+                    class="seg-btn min-w-0 px-1.5 py-1.5 text-center font-mono text-[11px] whitespace-nowrap"
+                  >
+                    {THERMAL_FACTORS[tp].toFixed(2)}×
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="sm:col-span-2 pt-0.5">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)] cursor-pointer">
+                <input id="sim-nkvo-check" type="checkbox" class="rounded border-[var(--border-strong)] accent-[var(--accent)]" />
+                <span data-i18n="sim.nkvoLabel">Keep KV in System RAM (-nkvo)</span>
+              </label>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </div>
